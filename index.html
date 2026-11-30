@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecturas Interactivas - U.E. Antofagasta</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        body{
+            background-color: #eef6ff;
+            padding: 20px;
+        }
+        .contenedor{
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .cabecera{
+            background-color: #0f766e;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+        .cabecera h1{
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+        .cuerpo{
+            padding: 30px;
+        }
+        .seccion{
+            background: #f0fdfa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        h2{
+            color: #0f766e;
+            margin-bottom: 15px;
+        }
+        select, input{
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+        img{
+            width: 100%;
+            max-height: 280px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin: 15px 0;
+        }
+        .pregunta{
+            margin: 15px 0;
+        }
+        button{
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background-color: #0f766e;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+        button:hover{
+            background-color: #0d615a;
+        }
+        .ranking{
+            background-color: #fffbeb;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 25px;
+        }
+        .ranking h2{
+            color: #b45309;
+            text-align: center;
+        }
+        table{
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th{
+            background-color: #f59e0b;
+            color: white;
+            padding: 12px;
+        }
+        td{
+            padding: 12px;
+            border-bottom: 1px solid #fde68a;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div class="cabecera">
+            <h1>📚 Lecturas Interactivas</h1>
+            <p>Fortaleciendo la comprensión lectora - U.E. Antofagasta</p>
+        </div>
+        <div class="cuerpo">
+            <!-- PANEL 1: Datos del estudiante -->
+            <div class="seccion">
+                <h2>👤 Datos del estudiante</h2>
+                <input type="text" id="nombreEstudiante" placeholder="Escribe tu nombre completo">
+                <select id="grado">
+                    <option value="">Selecciona tu grado</option>
+                    <option value="Primero de Secundaria">Primero de Secundaria</option>
+                    <option value="Segundo de Secundaria">Segundo de Secundaria</option>
+                </select>
+            </div>
+
+            <!-- PANEL 2: Elegir cuento -->
+            <div class="seccion">
+                <h2>📖 Elige tu cuento</h2>
+                <select id="selectorCuento" onchange="cargarCuento()">
+                    <option value="">Selecciona un cuento</option>
+                    <option value="1">1. El patito feo</option>
+                    <option value="2">2. Caperucita Roja</option>
+                    <option value="3">3. Los tres cerditos</option>
+                    <option value="4">4. La liebre y la tortuga</option>
+                    <option value="5">5. El gato con botas</option>
+                </select>
+            </div>
+
+            <!-- PANEL 3: Cuento, imagen y preguntas -->
+            <div class="seccion" id="zonaCuento" style="display:none;">
+                <h2 id="tituloCuento"></h2>
+                <img id="imagenCuento" src="" alt="imagen del cuento">
+                <p id="textoCuento" style="text-align:justify;line-height:1.6;"></p>
+
+                <div id="zonaPreguntas"></div>
+                <button onclick="calcularPuntaje()">✅ Calcular mi puntaje</button>
+                <h2 id="resultadoFinal" style="text-align:center;margin-top:15px;"></h2>
+            </div>
+
+            <!-- PANEL 4: RANKING GENERAL DE TODOS LOS PARTICIPANTES -->
+            <div class="ranking">
+                <h2>🏆 RANKING GENERAL DE TODOS LOS PARTICIPANTES</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Posición</th>
+                            <th>Estudiante</th>
+                            <th>Grado</th>
+                            <th>Nota / Puntaje</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoRanking"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cuentos = {
+            1:{
+                titulo:"🦆 El patito feo",
+                imagen:"patito_feo.jpg",
+                texto:"Había una vez una familia de patitos. Uno de ellos era diferente, más grande y de color oscuro, por eso todos se burlaban de él. El patito se sentía muy triste y se fue lejos. Con el paso del tiempo, cuando creció, descubrió que en realidad era un hermoso cisne.",
+                preguntas:[
+                    {p:"1. ¿Por qué se burlaban del patito?", r:"Se veía diferente a los demás", v:10},
+                    {p:"2. ¿Qué era en realidad el patito al crecer?", r:"Un cisne", v:10},
+                    {p:"3. ¿Cómo se sentía al principio?", r:"Triste", v:10}
+                ]
+            },
+            2:{
+                titulo:"🧺 Caperucita Roja",
+                imagen:"caperucita_roja.jpg",
+                texto:"Caperucita Roja iba a visitar a su abuelita llevándole comida. Un lobo malo se le apareció en el camino, la engañó y se adelantó a la casa de la abuela para disfrazarse de ella. Afortunadamente, un cazador llegó a tiempo para salvarlas.",
+                preguntas:[
+                    {p:"1. ¿A quién iba a visitar Caperucita?", r:"A su abuelita", v:10},
+                    {p:"2. ¿Qué animal la engañó?", r:"El lobo", v:10},
+                    {p:"3. ¿Quién las salvó al final?", r:"El cazador", v:10}
+                ]
+            },
+            3:{
+                titulo:"🐷 Los tres cerditos",
+                imagen:"tres_cerditos.jpg",
+                texto:"Tres cerditos que eran hermanos construyeron sus casas. El primero hizo su casa de paja un material muy simple, el segundo de madera que era un poco mas resistente y el tercero de ladrillo un material con mucha duracion. Hasta que un dia llegó el lobo y destruyó las dos primeras casas de los hermanos menores, pero no pudo derribar la casa fuerte de ladrillo que era del hermanp mayor.",
+                preguntas:[
+                    {p:"1. ¿De qué hizo su casa el tercer cerdito?", r:"De ladrillo", v:10},
+                    {p:"2. ¿Quién quería entrar a las casas?", r:"El lobo", v:10},
+                    {p:"3. ¿Cuál casa resistió?", r:"La de ladrillo", v:10}
+                ]
+            },
+            4:{
+                titulo:"🐢 La liebre y la tortuga",
+                imagen:"liebre_tortuga.jpg",
+                texto:"Una liebre muy presumida retó a una tortuga a una carrera. La liebre corrió muy rápido y se detuvo a dormir creyendo que ganaría fácilmente. La tortuga, lenta pero constante, siguió caminando y cruzó primero la meta.",
+                preguntas:[
+                    {p:"1. ¿Quién era más rápida?", r:"La liebre", v:10},
+                    {p:"2. ¿Por qué perdió la liebre?", r:"Se durmió", v:10},
+                    {p:"3. ¿Quién ganó la carrera?", r:"La tortuga", v:10}
+                ]
+            },
+            5:{
+                titulo:"👢 El gato con botas",
+                imagen:"gato_con_botas.jpg",
+                texto:"Un joven recibió como herencia solamente a un gato de un color anaranjado. Ese gato pidió un par de botas y con mucho empeño empezó a ayudar a su dueño con astucia, además logro engañar al rey y derroto al ogro, hasta que la final pudo lograr que su amo se casara con la hermosa princesa.",
+                preguntas:[
+                    {p:"1. ¿Qué le pidió el gato a su dueño?", r:"Botas", v:10},
+                    {p:"2. ¿A quién derrotó el gato?", r:"Al ogro", v:10},
+                    {p:"3. ¿Con quién se casó el dueño al final?", r:"Con la princesa", v:10}
+                ]
+            }
+        };
+
+        let ranking = [];
+
+        function cargarCuento(){
+            const id = document.getElementById("selectorCuento").value;
+            if(id === ""){
+                document.getElementById("zonaCuento").style.display = "none";
+                return;
+            }
+            const c = cuentos[id];
+            document.getElementById("zonaCuento").style.display = "block";
+            document.getElementById("tituloCuento").innerText = c.titulo;
+            document.getElementById("imagenCuento").src = c.imagen;
+            document.getElementById("textoCuento").innerText = c.texto;
+
+            let htmlPreg = "";
+            c.preguntas.forEach((preg, indice)=>{
+                htmlPreg += `<div class="pregunta"><h3>${preg.p}</h3><input type="radio" name="p${indice}" value="${preg.v}"> ${preg.r}<br><input type="radio" name="p${indice}" value="0"> Otra respuesta</div>`;
+            })
+            document.getElementById("zonaPreguntas").innerHTML = htmlPreg;
+        }
+
+        function calcularPuntaje(){
+            const nombre = document.getElementById("nombreEstudiante").value;
+            const grado = document.getElementById("grado").value;
+            const idCuento = document.getElementById("selectorCuento").value;
+
+            if(!nombre || !grado || !idCuento){
+                alert("Completa todos tus datos y elige un cuento");
+                return;
+            }
+
+            const c = cuentos[idCuento];
+            let puntaje = 0;
+            c.preguntas.forEach((preg, indice)=>{
+                const seleccionado = document.querySelector(`input[name="p${indice}"]:checked`);
+                if(seleccionado){
+                    puntaje += Number(seleccionado.value);
+                }
+            })
+
+            document.getElementById("resultadoFinal").innerText = "🎉 Tu puntaje es: "+puntaje+"/30";
+
+            ranking.push({nombre:nombre, grado:grado, puntaje:puntaje});
+            ranking.sort((a,b) => b.puntaje - a.puntaje);
+            actualizarRanking();
+        }
+
+        function actualizarRanking(){
+            const cuerpo = document.getElementById("cuerpoRanking");
+            cuerpo.innerHTML = "";
+            ranking.forEach((alumno, indice) => {
+                cuerpo.innerHTML += `<tr>
+                    <td>${indice + 1}</td>
+                    <td>${alumno.nombre}</td>
+                    <td>${alumno.grado}</td>
+                    <td>${alumno.puntaje} / 30</td>
+                </tr>`;
+            })
+        }
+    </script>
+</body>
+</html>
